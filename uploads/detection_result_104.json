@@ -1,0 +1,32 @@
+{
+  "detections": [
+    {
+      "id": 1,
+      "class_id": 0,
+      "class_name": "adheion",
+      "confidence": 0.8761003017425537,
+      "bbox": [
+        283.6888122558594,
+        534.3948974609375,
+        536.586181640625,
+        604.6083984375
+      ],
+      "area": 17756.810546875,
+      "center": {
+        "x": 410.13751220703125,
+        "y": 569.5016479492188
+      }
+    }
+  ],
+  "stats": {
+    "total_detections": 1,
+    "classes_detected": [
+      "adheion"
+    ],
+    "confidence_avg": 0.8761003017425537,
+    "confidence_max": 0.8761003017425537,
+    "confidence_min": 0.8761003017425537
+  },
+  "image_path": "20251030_205832_839_adha027.JPG",
+  "detection_time": "2025-10-30 22:17:51"
+}

@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block title %}个人设置 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    .profile-card {
+        background: white;
+        border-radius: 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .profile-header {
+        background: #667eea;
+        color: white;
+        padding: 20px;
+        border-radius: 0;
+    }
+    .profile-body {
+        padding: 30px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 0;
+        padding: 10px 15px;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .info-item {
+        padding: 15px;
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        margin-bottom: 10px;
+        border-radius: 0 5px 5px 0;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+    .info-value {
+        color: #6c757d;
+    }
+    .avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        background: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 48px;
+        color: #667eea;
+    }
+    .btn-save {
+        background: #667eea;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 0;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-save:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-person-gear"></i> 个人设置</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                    <li class="breadcrumb-item active">个人设置</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 左侧：个人信息表单 -->
+        <div class="col-md-8">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h4><i class="bi bi-person-lines-fill"></i> 个人信息</h4>
+                    <p class="mb-0">管理您的个人资料和账户信息</p>
+                </div>
+                <div class="profile-body">
+                    <form method="POST">
+                        <div class="section-title">
+                            <i class="bi bi-person-badge"></i> 基本信息
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                                    <small class="text-muted">用户名不可修改</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">真实姓名</label>
+                                    <input type="text" class="form-control" name="real_name" value="{{ user.real_name }}" placeholder="请输入真实姓名">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">性别</label>
+                                    <select class="form-select" name="gender">
+                                        <option value="">请选择</option>
+                                        <option value="男" {% if user.gender == '男' %}selected{% endif %}>男</option>
+                                        <option value="女" {% if user.gender == '女' %}selected{% endif %}>女</option>
+                                        <option value="其他" {% if user.gender == '其他' %}selected{% endif %}>其他</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">出生日期</label>
+                                    <input type="date" class="form-control" name="birth_date" value="{{ user.birth_date }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title mt-4">
+                            <i class="bi bi-telephone"></i> 联系方式
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">联系电话</label>
+                                    <input type="tel" class="form-control" name="phone" value="{{ user.phone }}" placeholder="请输入联系电话">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">邮箱地址</label>
+                                    <input type="email" class="form-control" name="email" value="{{ user.email }}" placeholder="请输入邮箱地址">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title mt-4">
+                            <i class="bi bi-building"></i> 工作信息
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">公司/单位</label>
+                                    <input type="text" class="form-control" name="company" value="{{ user.company }}" placeholder="请输入公司或单位名称">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">部门</label>
+                                    <input type="text" class="form-control" name="department" value="{{ user.department }}" placeholder="请输入所在部门">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">职位</label>
+                            <input type="text" class="form-control" name="position" value="{{ user.position }}" placeholder="请输入职位">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">个人简介</label>
+                            <textarea class="form-control" name="bio" rows="4" placeholder="请输入个人简介或备注">{{ user.bio }}</textarea>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-save btn-lg">
+                                <i class="bi bi-check-circle"></i> 保存个人信息
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 密码修改 -->
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h4><i class="bi bi-shield-lock"></i> 密码安全</h4>
+                    <p class="mb-0">修改您的登录密码</p>
+                </div>
+                <div class="profile-body">
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label class="form-label">原密码</label>
+                            <input type="password" class="form-control" id="oldPassword" placeholder="请输入原密码" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="newPassword" placeholder="请输入新密码（至少6位）" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" class="form-control" id="confirmPassword" placeholder="请再次输入新密码" required>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-save">
+                                <i class="bi bi-key"></i> 修改密码
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：账户信息 -->
+        <div class="col-md-4">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h4><i class="bi bi-person-circle"></i> 账户概览</h4>
+                </div>
+                <div class="profile-body text-center">
+                    <div class="avatar-placeholder">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h5>{{ user.username }}</h5>
+                    <p class="text-muted">{{ user.real_name or '未设置姓名' }}</p>
+                </div>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-header">
+                    <h4><i class="bi bi-info-circle"></i> 账户信息</h4>
+                </div>
+                <div class="profile-body">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="bi bi-calendar-check"></i> 注册时间
+                        </div>
+                        <div class="info-value">{{ user.created_at }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="bi bi-envelope"></i> 邮箱
+                        </div>
+                        <div class="info-value">{{ user.email or '未设置' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="bi bi-telephone"></i> 电话
+                        </div>
+                        <div class="info-value">{{ user.phone or '未设置' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="bi bi-building"></i> 公司
+                        </div>
+                        <div class="info-value">{{ user.company or '未设置' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 密码修改表单提交
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const oldPassword = document.getElementById('oldPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (newPassword !== confirmPassword) {
+            alert('两次输入的新密码不一致！');
+            return;
+        }
+        
+        if (newPassword.length < 6) {
+            alert('新密码长度至少6位！');
+            return;
+        }
+        
+        // 发送AJAX请求
+        fetch('/change_password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                old_password: oldPassword,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('密码修改成功！');
+                document.getElementById('passwordForm').reset();
+            } else {
+                alert('密码修改失败：' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('请求失败：' + error);
+        });
+    });
+</script>
+{% endblock %}
+

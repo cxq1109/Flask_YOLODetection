@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}检测结果列表 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-table {
+        background: white;
+        border-radius: 0;
+        overflow: hidden;
+    }
+    .result-table th {
+        color: white;
+        border: none;
+    }
+    .result-table .bg-warning th {
+        background: #ffc107;
+    }
+    .result-table .bg-success th {
+        background: #28a745;
+    }
+    .result-table td {
+        vertical-align: middle;
+    }
+    /* 压缩卡片与表格的上下留白 */
+    .result-table .card-body {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    .result-table .alert {
+        margin-bottom: 8px !important;
+    }
+    .result-table .table {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+    .result-table th:nth-child(3),
+    .result-table td:nth-child(3) {
+        width: 120px;
+        min-width: 120px;
+        white-space: nowrap;
+    }
+    .status-badge {
+        padding: 5px 15px;
+        border-radius: 0;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        display: inline-block;
+    }
+    .status-pending {
+        background: #ffc107;
+        color: #856404;
+    }
+    .status-completed {
+        background: #28a745;
+        color: white;
+    }
+    .status-failed {
+        background: #dc3545;
+        color: white;
+    }
+    .card-header.bg-warning {
+        background: #ffc107 !important;
+    }
+    .card-header.bg-success {
+        background: #28a745 !important;
+    }
+    
+    /* 分页样式 */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        gap: 10px;
+    }
+    .pagination-wrapper .btn {
+        min-width: 40px;
+    }
+    .pagination-info {
+        color: #6c757d;
+        font-size: 14px;
+        margin: 0 10px;
+    }
+    .result-table tbody tr {
+        transition: opacity 0.3s;
+    }
+    
+    /* 徽章直角样式 */
+    .status-badge,
+    .badge {
+        border-radius: 0 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-list-check"></i> 检测结果列表</h2>
+        <p class="text-muted">查看您的所有检测记录</p>
+    </div>
+</div>
+
+<!-- 待检测和已检测横向排列 -->
+{% set pending_uploads = uploads|selectattr('3', 'in', ['pending', 'failed'])|list if uploads else [] %}
+{% set completed_uploads = uploads|selectattr('3', 'equalto', 'completed')|list if uploads else [] %}
+
+<div class="row">
+    <!-- 左侧：待检测列表 -->
+    <div class="col-lg-6 mb-4">
+        {% if pending_uploads %}
+        <div class="card result-table h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> 待检测 ({{ pending_uploads|length }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>图片名称</th>
+                                <th>上传时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingTableBody">
+                            {% for upload in pending_uploads %}
+                            <tr data-page="pending">
+                                <td>
+                                    <i class="bi bi-image"></i> {{ upload[1] }}
+                                </td>
+                                <td><small>{{ upload[2] }}</small></td>
+                                <td>
+                                    <span class="status-badge status-{{ upload[3] }}">
+                                        {% if upload[3] == 'pending' %}待检测
+                                        {% elif upload[3] == 'failed' %}失败
+                                        {% else %}{{ upload[3] }}{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group" style="white-space: nowrap;">
+                                        {% if upload[3] == 'pending' %}
+                                        <a href="{{ url_for('start_detection', upload_id=upload[0]) }}" class="btn btn-success">
+                                            <i class="bi bi-play-circle"></i> 开始
+                                        </a>
+                                        {% elif upload[3] == 'failed' %}
+                                        <a href="{{ url_for('start_detection', upload_id=upload[0]) }}" class="btn btn-warning">
+                                            <i class="bi bi-arrow-clockwise"></i> 重试
+                                        </a>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-outline-danger" 
+                                                onclick="confirmDelete({{ upload[0] }}, '{{ upload[1] }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页控件 -->
+                <div class="pagination-wrapper" id="pendingPagination">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changePendingPage(-1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <span class="pagination-info">
+                        第 <span id="pendingCurrentPage">1</span> / <span id="pendingTotalPages">1</span> 页
+                    </span>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changePendingPage(1)">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card result-table h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> 待检测 (0)</h5>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="bi bi-hourglass-split" style="font-size: 48px; color: #ccc;"></i>
+                <p class="text-muted mt-3">暂无待检测图片</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 右侧：已检测列表 -->
+    <div class="col-lg-6 mb-4">
+        {% if completed_uploads %}
+        <div class="card result-table h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> 已完成检测 ({{ completed_uploads|length }})</h5>
+            </div>
+            <div class="card-body">
+                <!-- 颜色提示 -->
+                <div class="alert alert-light mb-3" role="alert" style="padding: 8px 12px; font-size: 13px;">
+                    <i class="bi bi-info-circle"></i> 
+                    <span class="badge bg-danger">红色</span> 代表缺陷芯片 &nbsp;&nbsp;
+                    <span class="badge bg-success">绿色</span> 代表正常芯片
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>图片名称</th>
+                                <th>上传时间</th>
+                                <th>检测结果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="completedTableBody">
+                            {% for upload in completed_uploads %}
+                            <tr data-page="completed">
+                                <td>
+                                    <i class="bi bi-image"></i> {{ upload[1] }}
+                                </td>
+                                <td><small>{{ upload[2] }}</small></td>
+                                <td>
+                                    {% if upload[5] and upload[5] > 0 %}
+                                    <span class="badge bg-danger me-2">
+                                        <i class="bi bi-exclamation-triangle"></i> 缺陷芯片
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-success me-2">
+                                        <i class="bi bi-check-circle"></i> 正常芯片
+                                    </span>
+                                    {% endif %}
+                                    {% if upload[4] %}
+                                        {% if '检测失败' in upload[4] and ('shape' in upload[4] or 'error' in upload[4].lower() or 'invalid' in upload[4].lower()) %}
+                                            <small class="text-muted">检测失败</small>
+                                        {% elif '检测到' in upload[4] %}
+                                            <small class="text-muted">检测到 {{ upload[5] or 0 }} 个目标</small>
+                                        {% else %}
+                                            <small class="text-muted">检测完成</small>
+                                        {% endif %}
+                                    {% else %}
+                                        <small class="text-muted">-</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group" style="white-space: nowrap;">
+                                        <a href="{{ url_for('detect', upload_id=upload[0]) }}" class="btn btn-outline-primary">
+                                            <i class="bi bi-eye"></i> 查看
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger" 
+                                                onclick="confirmDelete({{ upload[0] }}, '{{ upload[1] }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 分页控件 -->
+                <div class="pagination-wrapper" id="completedPagination">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changeCompletedPage(-1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <span class="pagination-info">
+                        第 <span id="completedCurrentPage">1</span> / <span id="completedTotalPages">1</span> 页
+                    </span>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="changeCompletedPage(1)">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card result-table h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> 已完成检测 (0)</h5>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="bi bi-check-circle" style="font-size: 48px; color: #ccc;"></i>
+                <p class="text-muted mt-3">暂无已检测图片</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if not uploads %}
+<div class="card result-table">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 48px; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无检测记录</p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">
+            <i class="bi bi-upload"></i> 立即上传图片
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 删除确认对话框
+    function confirmDelete(uploadId, filename) {
+        if (confirm(`确定要删除文件 "${filename}" 吗？\n\n此操作将永久删除文件和相关记录，无法恢复！`)) {
+            // 创建表单并提交删除请求
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/delete_upload/${uploadId}`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    // 分页管理
+    const ITEMS_PER_PAGE = 5;
+    let pendingCurrentPage = 1;
+    let completedCurrentPage = 1;
+
+    // 初始化分页
+    function initPagination() {
+        initPendingPagination();
+        initCompletedPagination();
+    }
+
+    // 待检测列表分页
+    function initPendingPagination() {
+        const tbody = document.getElementById('pendingTableBody');
+        if (!tbody) return;
+        
+        const rows = tbody.querySelectorAll('tr[data-page="pending"]');
+        const totalPages = Math.ceil(rows.length / ITEMS_PER_PAGE);
+        
+        document.getElementById('pendingTotalPages').textContent = totalPages || 1;
+        
+        const pagination = document.getElementById('pendingPagination');
+        if (pagination) {
+            if (rows.length <= ITEMS_PER_PAGE) {
+                pagination.style.display = 'none';
+            } else {
+                pagination.style.display = 'flex';
+            }
+        }
+        
+        showPendingPage(1);
+    }
+
+    // 显示待检测指定页
+    function showPendingPage(page) {
+        const tbody = document.getElementById('pendingTableBody');
+        if (!tbody) return;
+        
+        const rows = tbody.querySelectorAll('tr[data-page="pending"]');
+        const totalPages = Math.ceil(rows.length / ITEMS_PER_PAGE);
+        
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        if (totalPages === 0) page = 1;
+        
+        pendingCurrentPage = page;
+        document.getElementById('pendingCurrentPage').textContent = page;
+        
+        rows.forEach((row, index) => {
+            const rowPage = Math.floor(index / ITEMS_PER_PAGE) + 1;
+            if (rowPage === page) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // 切换待检测页面
+    function changePendingPage(direction) {
+        showPendingPage(pendingCurrentPage + direction);
+    }
+
+    // 已检测列表分页
+    function initCompletedPagination() {
+        const tbody = document.getElementById('completedTableBody');
+        if (!tbody) return;
+        
+        const rows = tbody.querySelectorAll('tr[data-page="completed"]');
+        const totalPages = Math.ceil(rows.length / ITEMS_PER_PAGE);
+        
+        document.getElementById('completedTotalPages').textContent = totalPages || 1;
+        
+        const pagination = document.getElementById('completedPagination');
+        if (pagination) {
+            if (rows.length <= ITEMS_PER_PAGE) {
+                pagination.style.display = 'none';
+            } else {
+                pagination.style.display = 'flex';
+            }
+        }
+        
+        showCompletedPage(1);
+    }
+
+    // 显示已检测指定页
+    function showCompletedPage(page) {
+        const tbody = document.getElementById('completedTableBody');
+        if (!tbody) return;
+        
+        const rows = tbody.querySelectorAll('tr[data-page="completed"]');
+        const totalPages = Math.ceil(rows.length / ITEMS_PER_PAGE);
+        
+        if (page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        if (totalPages === 0) page = 1;
+        
+        completedCurrentPage = page;
+        document.getElementById('completedCurrentPage').textContent = page;
+        
+        rows.forEach((row, index) => {
+            const rowPage = Math.floor(index / ITEMS_PER_PAGE) + 1;
+            if (rowPage === page) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // 切换已检测页面
+    function changeCompletedPage(direction) {
+        showCompletedPage(completedCurrentPage + direction);
+    }
+
+    // 页面加载时初始化分页
+    document.addEventListener('DOMContentLoaded', function() {
+        initPagination();
+    });
+</script>
+{% endblock %}
+

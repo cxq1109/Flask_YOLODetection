@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block title %}上传图片 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-area {
+        border: 3px dashed #667eea;
+        border-radius: 0;
+        padding: 60px 40px;
+        text-align: center;
+        background: #f5f7fa;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    .upload-area:hover {
+        border-color: #667eea;
+        background: #e8eaf6;
+    }
+    .upload-area.dragover {
+        border-color: #667eea;
+        background: #d1d9ff;
+    }
+    .upload-icon {
+        font-size: 72px;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+    .btn-upload {
+        background: #667eea;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 0;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-upload:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    .upload-history {
+        margin-top: 40px;
+    }
+    .history-item {
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        margin-bottom: 15px;
+        background: #f8f9fa;
+        border-radius: 0;
+        transition: all 0.3s;
+    }
+    .history-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+    .status-badge {
+        padding: 5px 15px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-pending {
+        background: #ffc107;
+        color: #856404;
+    }
+    .status-completed {
+        background: #28a745;
+        color: white;
+    }
+    .file-item {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 10px 15px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s;
+    }
+    .file-item:hover {
+        background: #e9ecef;
+        border-color: #667eea;
+    }
+    .file-info {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+    .file-icon {
+        color: #667eea;
+        margin-right: 10px;
+        font-size: 18px;
+    }
+    .file-name {
+        font-weight: 500;
+        color: #495057;
+    }
+    .file-size {
+        color: #6c757d;
+        font-size: 12px;
+        margin-left: 10px;
+    }
+    .file-remove {
+        color: #dc3545;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    .file-remove:hover {
+        background: #dc3545;
+        color: white;
+    }
+    .file-error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    
+    /* 分页样式 */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        gap: 10px;
+    }
+    .pagination-wrapper .btn {
+        min-width: 40px;
+    }
+    .pagination-info {
+        color: #6c757d;
+        font-size: 14px;
+        margin: 0 10px;
+    }
+    .history-item {
+        transition: opacity 0.3s;
+    }
+    
+    /* 徽章直角样式 */
+    .status-badge,
+    .badge {
+        border-radius: 0 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-upload"></i> 上传检测图片</h2>
+        <p class="text-muted">支持 PNG, JPG, JPEG, GIF, BMP, WEBP 格式，最大 16MB</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">
+                    <i class="bi bi-cloud-upload"></i>
+                </div>
+                <h4>点击或拖拽图片到这里</h4>
+                <p class="text-muted">支持多张图片同时上传，PNG, JPG, GIF, WEBP 等格式</p>
+                <input type="file" name="files" id="fileInput" accept="image/*" multiple style="display: none;">
+                <button type="button" class="btn btn-upload" id="selectFileBtn">
+                    <i class="bi bi-folder"></i> 选择图片
+                </button>
+                <div id="fileList" class="mt-3"></div>
+            </div>
+            <div class="text-center mt-3">
+                <button type="submit" class="btn btn-upload" id="uploadBtn">
+                    <i class="bi bi-upload"></i> 开始上传
+                </button>
+                <button type="button" class="btn btn-outline-secondary ms-2" id="clearBtn" style="display: none;">
+                    <i class="bi bi-trash"></i> 清空选择
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if not uploads %}
+<div class="card upload-history">
+    <div class="card-body text-center py-5">
+        <i class="bi bi-inbox" style="font-size: 48px; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无上传记录</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const uploadForm = document.getElementById('uploadForm');
+        const selectFileBtn = document.getElementById('selectFileBtn');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        if (!uploadArea || !fileInput || !fileList || !uploadForm || !selectFileBtn || !uploadBtn || !clearBtn) {
+            console.error('Required elements not found');
+            return;
+        }
+
+        let selectedFiles = [];
+
+        // 点击选择文件按钮
+        selectFileBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        // 点击上传区域触发文件选择（但不包括按钮）
+        uploadArea.addEventListener('click', (e) => {
+            if (e.target === uploadArea || e.target.classList.contains('upload-icon') || 
+                e.target.tagName === 'H4' || e.target.tagName === 'P') {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        // 文件选择处理
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        // 清空选择
+        clearBtn.addEventListener('click', () => {
+            selectedFiles = [];
+            fileInput.value = '';
+            updateFileList();
+            updateButtons();
+        });
+
+        // 处理文件
+        function handleFiles(files) {
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/webp'];
+            const maxSize = 16 * 1024 * 1024; // 16MB
+
+            for (let file of files) {
+                // 检查文件类型
+                if (!allowedTypes.includes(file.type)) {
+                    addFileToList(file, false, '不支持的文件格式！');
+                    continue;
+                }
+                
+                // 检查文件大小
+                if (file.size > maxSize) {
+                    addFileToList(file, false, '文件过大！最大16MB');
+                    continue;
+                }
+
+                // 检查是否已存在
+                const exists = selectedFiles.some(f => f.name === file.name && f.size === file.size);
+                if (!exists) {
+                    selectedFiles.push(file);
+                    addFileToList(file, true);
+                }
+            }
+
+            updateFileList();
+            updateButtons();
+        }
+
+        // 添加文件到列表
+        function addFileToList(file, isValid, errorMsg = '') {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <i class="bi bi-image file-icon"></i>
+                    <span class="file-name">${file.name}</span>
+                    <span class="file-size">${formatFileSize(file.size)}</span>
+                    ${!isValid ? `<div class="file-error">${errorMsg}</div>` : ''}
+                </div>
+                <i class="bi bi-x-circle file-remove" onclick="removeFile('${file.name}', ${file.size})"></i>
+            `;
+            fileList.appendChild(fileItem);
+        }
+
+        // 更新文件列表显示
+        function updateFileList() {
+            fileList.innerHTML = '';
+            selectedFiles.forEach(file => {
+                addFileToList(file, true);
+            });
+        }
+
+        // 移除文件
+        window.removeFile = function(name, size) {
+            selectedFiles = selectedFiles.filter(f => !(f.name === name && f.size === size));
+            updateFileList();
+            updateButtons();
+        };
+
+        // 更新按钮状态
+        function updateButtons() {
+            if (selectedFiles.length > 0) {
+                clearBtn.style.display = 'inline-block';
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = `<i class="bi bi-upload"></i> 上传 ${selectedFiles.length} 张图片`;
+            } else {
+                clearBtn.style.display = 'none';
+                uploadBtn.disabled = true;
+                uploadBtn.innerHTML = '<i class="bi bi-upload"></i> 开始上传';
+            }
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // 表单提交处理
+        uploadForm.addEventListener('submit', function(e) {
+            if (selectedFiles.length === 0) {
+                e.preventDefault();
+                alert('请先选择图片文件！');
+                return false;
+            }
+            
+            // 显示上传中状态
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 上传中...';
+            selectFileBtn.disabled = true;
+            clearBtn.disabled = true;
+        });
+
+        // 初始化按钮状态
+        updateButtons();
+    });
+
+    // 删除确认对话框
+    function confirmDelete(uploadId, filename) {
+        if (confirm(`确定要删除文件 "${filename}" 吗？\n\n此操作将永久删除文件和相关记录，无法恢复！`)) {
+            // 创建表单并提交删除请求
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/delete_upload/${uploadId}`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+</script>
+{% endblock %}
+

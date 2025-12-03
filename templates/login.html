@@ -1,0 +1,580 @@
+{% extends "base.html" %}
+
+{% block title %}用户登录 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+     body {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.3) 0%, rgba(41, 128, 185, 0.4) 100%);
+        background-image: url('/static/bg.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: scroll;
+        background-blend-mode: overlay;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+    
+    /* 隐藏base.html中的顶部flash消息 */
+    .main-container > .alert {
+        display: none;
+    }
+    
+     /* 简约装饰效果 */
+    body::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: radial-gradient(circle at 20% 80%, rgba(52, 152, 219, 0.15) 0%, transparent 50%);
+        z-index: 0;
+        pointer-events: none;
+    }
+    .login-container {
+        padding: 40px 0;
+    }
+    .login-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px);
+        border-radius: 0;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        margin: 0 auto;
+        overflow: hidden;
+        transition: all 0.3s;
+        position: relative;
+        z-index: 1;
+    }
+    .login-card:hover {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+    .login-header {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+        padding: 40px 25px;
+        text-align: center;
+        border-bottom: none;
+        position: relative;
+    }
+    .login-header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+    }
+    .login-header p {
+        margin: 8px 0 0 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+    .login-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        color: white;
+    }
+    .login-body {
+        padding: 40px;
+        position: relative;
+    }
+    
+    .login-title {
+        font-size: 28px;
+        font-weight: 600;
+        color: white;
+        margin: 0 0 8px 0;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .login-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0 0 32px 0;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 8px;
+        font-size: 13px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .form-control {
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        padding: 14px 15px;
+        font-size: 14px;
+        transition: all 0.3s;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+    }
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .form-control:focus {
+        border-color: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        outline: none;
+    }
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        padding: 14px 15px;
+        color: white;
+    }
+    .input-group .form-control {
+        border-left: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 0 8px 8px 0 !important;
+    }
+    .input-group .form-control:focus {
+        border-left: 2px solid rgba(255, 255, 255, 0.6);
+    }
+    .btn-login {
+        width: 100%;
+        padding: 14px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        border: none;
+        color: white;
+        transition: all 0.3s;
+        margin-top: 15px;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+    .btn-login:hover::before {
+        left: 100%;
+    }
+    .btn-login:hover {
+        background: linear-gradient(135deg, #2980b9 0%, #3498db 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(52, 152, 219, 0.6);
+    }
+    .btn-login:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 10px rgba(52, 152, 219, 0.4);
+    }
+    /* 顶部标题区域 */
+    .header-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        padding: 20px 40px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .header-logo {
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .header-logo i {
+        font-size: 24px;
+        color: white;
+    }
+    
+    .header-title-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .header-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+        line-height: 1.2;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    
+    .header-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        margin: 0;
+        font-weight: 400;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* 左右布局样式 */
+    .row.min-vh-100 {
+        min-height: auto;
+        width: 100%;
+        margin: 0;
+        padding: 40px 0;
+        position: relative;
+    }
+    
+    /* 左侧空区域 */
+    .col-lg-4 {
+        display: block;
+    }
+    
+    /* 右侧登录区域 */
+    .login-right {
+        padding: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .login-container-right {
+        width: 100%;
+        max-width: 450px;
+    }
+    
+    .form-check-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 991px) {
+        .header-content {
+            gap: 15px;
+        }
+        
+        .header-title {
+            font-size: 20px;
+        }
+        
+        .header-subtitle {
+            font-size: 13px;
+        }
+        
+        .login-right {
+            padding: 30px 20px;
+            justify-content: center !important;
+        }
+        
+        .col-lg-8 {
+            display: none;
+        }
+        
+        .row.min-vh-100 {
+            display: block;
+            min-height: auto;
+            padding: 20px 0;
+        }
+        
+        .col-lg-4,
+        .col-md-12 {
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .features-bottom {
+            min-height: auto;
+            padding: 40px 20px;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .header-section {
+            padding: 20px 20px;
+        }
+        
+        .header-logo {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .header-logo i {
+            font-size: 24px;
+        }
+        
+        .header-title {
+            font-size: 24px;
+        }
+        
+        .header-subtitle {
+            font-size: 13px;
+        }
+        
+        .login-right {
+            padding: 20px 15px;
+        }
+    }
+    
+    .form-check-input {
+        border-radius: 4px;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+    .form-check-input:checked {
+        background-color: #3498db;
+        border-color: #3498db;
+    }
+    .form-check-label {
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .forgot-password {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        font-weight: 500;
+        float: right;
+        font-size: 13px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .forgot-password:hover {
+        color: white;
+        text-decoration: underline;
+    }
+    .register-link {
+        text-align: center;
+        margin-top: 25px;
+        padding: 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .register-link a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        margin-left: 5px;
+        transition: all 0.2s;
+        border-bottom: 1px solid transparent;
+    }
+    .register-link a:hover {
+        color: rgba(255, 255, 255, 1);
+        text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+        text-decoration: underline;
+        border-bottom: 1px solid white;
+    }
+    .divider {
+        display: none;
+    }
+    
+    /* 顶部导航栏透明样式 */
+    .navbar {
+        background: transparent !important;
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-brand,
+    .nav-link {
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* 表单内错误提示样式 */
+    .login-body .alert {
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 20px;
+        backdrop-filter: blur(10px);
+        animation: slideDown 0.3s ease-out;
+    }
+    
+    .login-body .alert-danger {
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+    }
+    
+    .login-body .alert-success {
+        background: rgba(40, 167, 69, 0.9);
+        color: white;
+    }
+    
+    .login-body .alert .btn-close {
+        filter: brightness(0) invert(1);
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- 左侧空区域 -->
+        <div class="col-lg-8"></div>
+        <!-- 右侧登录表单 -->
+        <div class="col-lg-4 col-md-12 login-right">
+            <div class="login-container-right">
+                <div class="login-card">
+                    <div class="login-body">
+                        <h2 class="login-title">用户登录</h2>
+                        <p class="login-subtitle">请输入您的账户信息以继续使用</p>
+                        
+                        <!-- 表单内错误提示 -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                    <i class="bi bi-{{ 'exclamation-circle' if category == 'error' else 'check-circle' }}"></i> {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                        
+                        <form method="POST" action="{{ url_for('login') }}">
+                            <div class="form-group">
+                                <label class="form-label">用户名</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+                                    <input type="text" class="form-control" name="username" id="username"
+                                           placeholder="请输入用户名" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">密码</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <input type="password" class="form-control" name="password" id="password"
+                                           placeholder="请输入密码" required>
+                                </div>
+                            </div>
+
+                            <div class="form-check-row">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="remember">
+                                <label class="form-check-label" for="remember">
+                                    记住我
+                                </label>
+                                </div>
+                                <a href="#" class="forgot-password">忘记密码？</a>
+                            </div>
+
+                            <button type="submit" class="btn btn-login">
+                                <i class="bi bi-box-arrow-in-right"></i> 立即登录
+                            </button>
+
+                            <div class="divider">
+                                <span>或</span>
+                            </div>
+
+                            <div class="register-link">
+                                还没有账户？ <a href="{{ url_for('register') }}">立即注册</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 页面加载时读取保存的用户名
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedUsername = localStorage.getItem('remembered_username');
+        const savedPassword = localStorage.getItem('remembered_password');
+        const rememberCheckbox = document.getElementById('remember');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        
+        if (savedUsername) {
+            usernameInput.value = savedUsername;
+        }
+        
+        if (savedPassword) {
+            passwordInput.value = savedPassword;
+            rememberCheckbox.checked = true;
+        }
+        
+        // 记住我复选框变化时保存或删除
+        rememberCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                localStorage.setItem('remembered_username', usernameInput.value);
+                localStorage.setItem('remembered_password', passwordInput.value);
+            } else {
+                localStorage.removeItem('remembered_username');
+                localStorage.removeItem('remembered_password');
+            }
+        });
+        
+        // 用户名或密码输入时，如果记住我被选中，保存到localStorage
+        [usernameInput, passwordInput].forEach(input => {
+            input.addEventListener('input', function() {
+                if (rememberCheckbox.checked) {
+                    if (input === usernameInput) {
+                        localStorage.setItem('remembered_username', input.value);
+                    } else if (input === passwordInput) {
+                        localStorage.setItem('remembered_password', input.value);
+                    }
+                }
+            });
+        });
+        
+        // 表单提交时，如果记住我被选中，保存用户名和密码
+        document.querySelector('form').addEventListener('submit', function() {
+            if (rememberCheckbox.checked) {
+                localStorage.setItem('remembered_username', usernameInput.value);
+                localStorage.setItem('remembered_password', passwordInput.value);
+            } else {
+                localStorage.removeItem('remembered_username');
+                localStorage.removeItem('remembered_password');
+            }
+        });
+    });
+</script>
+{% endblock %}

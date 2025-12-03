@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}用户注册 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.3) 0%, rgba(41, 128, 185, 0.4) 100%);
+        background-image: url('/static/bg.jpg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: scroll;
+        background-blend-mode: overlay;
+        min-height: 100vh;
+    }
+    .register-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .register-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px);
+        border-radius: 0;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        max-width: 520px;
+        width: 100%;
+        animation: slideUp 0.5s ease-out;
+        transition: all 0.3s;
+    }
+    .register-card:hover {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+        border-color: rgba(255, 255, 255, 0.4);
+    }
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .register-header {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        color: white;
+        padding: 36px 30px;
+        text-align: center;
+        border-bottom: none;
+    }
+    .register-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+    }
+    .register-body {
+        padding: 40px 30px;
+        color: white;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 8px;
+        font-size: 13px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+    .form-control {
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        padding: 14px 15px;
+        font-size: 14px;
+        transition: all 0.3s;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+    }
+    .form-control::placeholder { color: rgba(255,255,255,.6); }
+    .form-control:focus {
+        border-color: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        outline: none;
+    }
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        padding: 14px 15px;
+        color: white;
+    }
+    .input-group .form-control {
+        border-left: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 0 8px 8px 0 !important;
+    }
+    .input-group .form-control:focus { border-left: 2px solid rgba(255,255,255,.6); }
+    .input-group .form-control:focus {
+        border-left: 2px solid #667eea;
+    }
+    .btn-register {
+        width: 100%;
+        padding: 14px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        border: none;
+        color: white;
+        transition: all 0.3s;
+        margin-top: 10px;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-register::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+        transition: left .5s;
+    }
+    .btn-register:hover::before { left: 100%; }
+    .btn-register:hover { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); transform: translateY(-2px); box-shadow: 0 6px 25px rgba(52,152,219,.6); }
+    .btn-register:active { transform: translateY(0); box-shadow: 0 2px 10px rgba(52,152,219,.4); }
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+        color: rgba(255,255,255,.8);
+    }
+    .login-link a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <i class="bi bi-person-plus" style="font-size: 48px; margin-bottom: 10px;"></i>
+            <h2>创建账户</h2>
+            <p>注册新账户开始使用</p>
+        </div>
+        <div class="register-body">
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <input type="text" class="form-control" name="username" 
+                               placeholder="请输入用户名" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">邮箱</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control" name="email" 
+                               placeholder="请输入邮箱（可选）">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" class="form-control" name="password" 
+                               placeholder="请输入密码" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">确认密码</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+                        <input type="password" class="form-control" name="confirm_password" 
+                               placeholder="请再次输入密码" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-register">
+                    <i class="bi bi-person-plus"></i> 立即注册
+                </button>
+
+                <div class="login-link">
+                    已有账户？ <a href="{{ url_for('login') }}">立即登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

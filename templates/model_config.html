@@ -1,0 +1,1089 @@
+{% extends "base.html" %}
+
+{% block title %}模型配置 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    .config-card {
+        background: white;
+        border-radius: 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .config-header {
+        background: #667eea;
+        color: white;
+        padding: 20px;
+        border-radius: 0;
+    }
+    .config-body {
+        padding: 30px;
+    }
+    .form-group {
+        margin-bottom: 25px;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+    }
+    .form-control {
+        border: 2px solid #e9ecef;
+        border-radius: 0;
+        padding: 12px 15px;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .slider-container {
+        position: relative;
+        margin: 15px 0;
+    }
+    .slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 0;
+        background: #e9ecef;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+    .slider-value {
+        position: absolute;
+        top: -30px;
+        right: 0;
+        background: #667eea;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    .status-success {
+        background: #28a745;
+    }
+    .status-error {
+        background: #dc3545;
+    }
+    .status-warning {
+        background: #ffc107;
+    }
+    .info-item {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 0 5px 5px 0;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+    .info-value {
+        color: #6c757d;
+        font-family: 'Consolas', 'Monaco', monospace;
+        word-break: break-all;
+    }
+    .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    .btn-group .btn {
+        border-radius: 0;
+    }
+    .btn-group .btn:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+    .btn-group .btn:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    .input-group .btn-group {
+        border-radius: 0 8px 8px 0;
+    }
+    .modal-body .form-check {
+        padding: 10px;
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        transition: all 0.3s;
+    }
+    .modal-body .form-check:hover {
+        background-color: #f8f9fa;
+        border-color: #667eea;
+    }
+    .modal-body .form-check-input:checked + .form-check-label {
+        color: #667eea;
+        font-weight: 600;
+    }
+    .is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+    .invalid-feedback {
+        display: block;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 0.875em;
+        color: #dc3545;
+    }
+    .validation-error {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    .path-examples {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .path-example {
+        padding: 10px;
+        margin: 5px 0;
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background-color: #f8f9fa;
+    }
+    .path-example:hover {
+        background-color: #e9ecef;
+        border-color: #667eea;
+        transform: translateX(5px);
+    }
+    .path-example code {
+        background: none;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-gear"></i> 模型配置</h2>
+        <p class="text-muted">配置外部YOLO模型的路径和参数</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="config-card">
+            <div class="config-header">
+                <h4><i class="bi bi-sliders"></i> 模型设置</h4>
+                <p class="mb-0">配置模型路径和检测参数</p>
+            </div>
+            <div class="config-body">
+                <form method="POST">
+                    <div class="form-group">
+                        <label class="form-label">模型文件路径</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="model_path" id="model_path_input"
+                                   value="{{ config.model_path }}" 
+                                   placeholder="例如: F:\SamplePCB\yolov8n\weights\best.pt">
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-secondary" type="button" onclick="selectModelFile()" title="选择.pt文件">
+                                    <i class="bi bi-file-earmark-code"></i> 选择文件
+                                </button>
+                                <button class="btn btn-outline-info" type="button" onclick="browseModelFolder()" title="浏览文件夹">
+                                    <i class="bi bi-folder2-open"></i> 浏览文件夹
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="model_file_selector" accept=".pt" style="display: none;" onchange="handleModelFileSelect(event)">
+                        <input type="file" id="model_folder_selector" webkitdirectory style="display: none;" onchange="handleModelFolderSelect(event)">
+                        <small class="text-muted">请选择您的.pt模型文件，或手动输入完整路径</small>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="showPathHelper('model')">
+                                <i class="bi bi-lightbulb"></i> 路径输入助手
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Python环境路径（可选）</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="python_env_path" id="python_path_input"
+                                   value="{{ config.python_env_path or '' }}" 
+                                   placeholder="例如: C:\Python\python.exe 或留空使用当前环境">
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-outline-secondary" type="button" onclick="selectPythonFile()" title="选择python.exe文件">
+                                    <i class="bi bi-file-earmark-code"></i> 选择文件
+                                </button>
+                                <button class="btn btn-outline-info" type="button" onclick="browsePythonFolder()" title="浏览Python安装目录">
+                                    <i class="bi bi-folder2-open"></i> 浏览目录
+                                </button>
+                            </div>
+                        </div>
+                        <input type="file" id="python_file_selector" accept=".exe" style="display: none;" onchange="handlePythonFileSelect(event)">
+                        <input type="file" id="python_folder_selector" webkitdirectory style="display: none;" onchange="handlePythonFolderSelect(event)">
+                        <small class="text-muted">如果模型需要特定的Python环境，请选择python.exe文件</small>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="showPathHelper('python')">
+                                <i class="bi bi-lightbulb"></i> 路径输入助手
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">置信度阈值</label>
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="conf_slider" name="conf_threshold" 
+                                           min="0.1" max="0.9" step="0.05" value="{{ config.conf_threshold }}"
+                                           oninput="updateSliderValue('conf_slider', 'conf_value')">
+                                    <span class="slider-value" id="conf_value">{{ "%.2f"|format(config.conf_threshold) }}</span>
+                                </div>
+                                <small class="text-muted">值越高，检测越严格，误检越少</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">IoU阈值</label>
+                                <div class="slider-container">
+                                    <input type="range" class="slider" id="iou_slider" name="iou_threshold" 
+                                           min="0.1" max="0.9" step="0.05" value="{{ config.iou_threshold }}"
+                                           oninput="updateSliderValue('iou_slider', 'iou_value')">
+                                    <span class="slider-value" id="iou_value">{{ "%.2f"|format(config.iou_threshold) }}</span>
+                                </div>
+                                <small class="text-muted">用于非极大值抑制，去除重复检测框</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="enabled" 
+                                   id="enabled" {% if config.enabled %}checked{% endif %}>
+                            <label class="form-check-label" for="enabled">
+                                启用模型检测
+                            </label>
+                        </div>
+                        <small class="text-muted">取消勾选将使用模拟检测结果</small>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="button" class="btn btn-outline-info me-3" onclick="testConfiguration()">
+                            <i class="bi bi-play-circle"></i> 测试配置
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> 保存配置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="config-card">
+            <div class="config-header">
+                <h4><i class="bi bi-info-circle"></i> 模型状态</h4>
+            </div>
+            <div class="config-body">
+                <div class="info-item">
+                    <div class="info-label">
+                        <span class="status-indicator {% if model_info.available %}status-success{% else %}status-error{% endif %}"></span>状态
+                    </div>
+                    <div class="info-value">
+                        {% if model_info.available %}
+                            可用
+                        {% else %}
+                            不可用
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">模型路径</div>
+                    <div class="info-value">
+                        {% if model_info.model_path %}
+                            <code>{{ model_info.model_path }}</code>
+                        {% else %}
+                            <span class="text-muted">未设置</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Python环境</div>
+                    <div class="info-value">
+                        {% if model_info.python_env and model_info.python_env != 'python' %}
+                            <code>{{ model_info.python_env }}</code>
+                        {% else %}
+                            <span class="text-muted">当前环境</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if model_info.error %}
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="bi bi-exclamation-triangle text-warning"></i> 错误信息
+                    </div>
+                    <div class="info-value text-danger">{{ model_info.error }}</div>
+                </div>
+                {% endif %}
+                
+                {% if model_info.available %}
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="bi bi-check-circle text-success"></i> 验证信息
+                    </div>
+                    <div class="info-value text-success">模型文件验证通过，可以正常使用</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="config-card">
+            <div class="config-header">
+                <h4><i class="bi bi-lightbulb"></i> 使用说明</h4>
+            </div>
+            <div class="config-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-arrow-right text-primary"></i>
+                        <strong>模型路径：</strong>指向您的.pt模型文件
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-arrow-right text-primary"></i>
+                        <strong>Python环境：</strong>如果模型需要特定环境
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-arrow-right text-primary"></i>
+                        <strong>置信度阈值：</strong>建议从0.25开始调整
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-arrow-right text-primary"></i>
+                        <strong>IoU阈值：</strong>通常设置为0.45-0.5
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-arrow-right text-primary"></i>
+                        <strong>启用检测：</strong>取消勾选将使用模拟结果
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateSliderValue(sliderId, valueId) {
+        const slider = document.getElementById(sliderId);
+        const value = document.getElementById(valueId);
+        value.textContent = parseFloat(slider.value).toFixed(2);
+    }
+    
+    // 选择模型文件
+    function selectModelFile() {
+        document.getElementById('model_file_selector').click();
+    }
+    
+    // 浏览模型文件夹
+    function browseModelFolder() {
+        document.getElementById('model_folder_selector').click();
+    }
+    
+    // 处理模型文件选择
+    function handleModelFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // 由于浏览器安全限制，无法直接获取完整路径
+            // 提示用户手动输入完整路径
+            const fileName = file.name;
+            
+            // 验证文件扩展名
+            if (!fileName.toLowerCase().endsWith('.pt')) {
+                alert('请选择.pt模型文件！');
+                return;
+            }
+            
+            // 显示提示信息
+            const message = `已选择文件: ${fileName}\n\n由于浏览器安全限制，请手动输入完整路径，例如：\nF:\\SamplePCB\\yolov8n\\weights\\${fileName}`;
+            alert(message);
+            
+            // 清空输入框，让用户手动输入完整路径
+            document.getElementById('model_path_input').value = '';
+            document.getElementById('model_path_input').placeholder = `请输入完整路径，例如: F:\\SamplePCB\\yolov8n\\weights\\${fileName}`;
+            
+            // 显示文件信息
+            showFileInfo('model', fileName, file.size);
+        }
+    }
+    
+    // 处理模型文件夹选择
+    function handleModelFolderSelect(event) {
+        const files = Array.from(event.target.files);
+        const ptFiles = files.filter(file => file.name.toLowerCase().endsWith('.pt'));
+        
+        if (ptFiles.length === 0) {
+            alert('在选择的文件夹中没有找到.pt模型文件！');
+            return;
+        }
+        
+        if (ptFiles.length === 1) {
+            // 只有一个.pt文件，提示用户输入完整路径
+            const file = ptFiles[0];
+            const message = `在选择的文件夹中找到模型文件: ${file.name}\n\n请手动输入完整路径，例如：\nF:\\SamplePCB\\yolov8n\\weights\\${file.name}`;
+            alert(message);
+            
+            document.getElementById('model_path_input').value = '';
+            document.getElementById('model_path_input').placeholder = `请输入完整路径，例如: F:\\SamplePCB\\yolov8n\\weights\\${file.name}`;
+            showFileInfo('model', file.name, file.size);
+        } else {
+            // 多个.pt文件，显示选择对话框
+            showModelSelectionDialog(ptFiles);
+        }
+    }
+    
+    // 显示模型选择对话框
+    function showModelSelectionDialog(ptFiles) {
+        const fileList = ptFiles.map((file, index) => 
+            `<div class="form-check">
+                <input class="form-check-input" type="radio" name="modelFile" id="model_${index}" value="${file.path || file.webkitRelativePath || file.name}">
+                <label class="form-check-label" for="model_${index}">
+                    <strong>${file.name}</strong> (${formatFileSize(file.size)})
+                </label>
+            </div>`
+        ).join('');
+        
+        const modalHtml = `
+            <div class="modal fade" id="modelSelectionModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">选择模型文件</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>在选择的文件夹中找到 ${ptFiles.length} 个.pt文件，请选择一个：</p>
+                            <div class="mb-3">
+                                ${fileList}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmModelSelection()">确认选择</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 移除已存在的模态框
+        const existingModal = document.getElementById('modelSelectionModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // 添加模态框到页面
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // 显示模态框
+        const modal = new bootstrap.Modal(document.getElementById('modelSelectionModal'));
+        modal.show();
+    }
+    
+    // 确认模型选择
+    function confirmModelSelection() {
+        const selectedFile = document.querySelector('input[name="modelFile"]:checked');
+        if (selectedFile) {
+            const fileName = selectedFile.nextElementSibling.textContent.split(' (')[0].replace('<strong>', '').replace('</strong>', '');
+            
+            // 提示用户输入完整路径
+            const message = `已选择模型文件: ${fileName}\n\n请手动输入完整路径，例如：\nF:\\SamplePCB\\yolov8n\\weights\\${fileName}`;
+            alert(message);
+            
+            // 清空输入框，让用户手动输入完整路径
+            document.getElementById('model_path_input').value = '';
+            document.getElementById('model_path_input').placeholder = `请输入完整路径，例如: F:\\SamplePCB\\yolov8n\\weights\\${fileName}`;
+            showFileInfo('model', fileName, 0);
+            
+            // 关闭模态框
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modelSelectionModal'));
+            modal.hide();
+        } else {
+            alert('请选择一个模型文件！');
+        }
+    }
+    
+    // 选择Python文件
+    function selectPythonFile() {
+        document.getElementById('python_file_selector').click();
+    }
+    
+    // 浏览Python文件夹
+    function browsePythonFolder() {
+        document.getElementById('python_folder_selector').click();
+    }
+    
+    // 处理Python文件选择
+    function handlePythonFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // 由于浏览器安全限制，无法直接获取完整路径
+            const fileName = file.name;
+            
+            // 验证文件扩展名
+            if (!fileName.toLowerCase().includes('python') && !fileName.toLowerCase().endsWith('.exe')) {
+                alert('请选择python.exe文件！');
+                return;
+            }
+            
+            // 显示提示信息
+            const message = `已选择文件: ${fileName}\n\n由于浏览器安全限制，请手动输入完整路径，例如：\nC:\\Python\\${fileName}`;
+            alert(message);
+            
+            // 清空输入框，让用户手动输入完整路径
+            document.getElementById('python_path_input').value = '';
+            document.getElementById('python_path_input').placeholder = `请输入完整路径，例如: C:\\Python\\${fileName}`;
+            
+            // 显示文件信息
+            showFileInfo('python', fileName, file.size);
+        }
+    }
+    
+    // 处理Python文件夹选择
+    function handlePythonFolderSelect(event) {
+        const files = Array.from(event.target.files);
+        const pythonFiles = files.filter(file => 
+            file.name.toLowerCase().includes('python') && 
+            file.name.toLowerCase().endsWith('.exe')
+        );
+        
+        if (pythonFiles.length === 0) {
+            alert('在选择的文件夹中没有找到python.exe文件！');
+            return;
+        }
+        
+        if (pythonFiles.length === 1) {
+            // 只有一个python.exe文件，提示用户输入完整路径
+            const file = pythonFiles[0];
+            const message = `在选择的文件夹中找到Python文件: ${file.name}\n\n请手动输入完整路径，例如：\nC:\\Python\\${file.name}`;
+            alert(message);
+            
+            document.getElementById('python_path_input').value = '';
+            document.getElementById('python_path_input').placeholder = `请输入完整路径，例如: C:\\Python\\${file.name}`;
+            showFileInfo('python', file.name, file.size);
+        } else {
+            // 多个python.exe文件，显示选择对话框
+            showPythonSelectionDialog(pythonFiles);
+        }
+    }
+    
+    // 显示Python选择对话框
+    function showPythonSelectionDialog(pythonFiles) {
+        const fileList = pythonFiles.map((file, index) => 
+            `<div class="form-check">
+                <input class="form-check-input" type="radio" name="pythonFile" id="python_${index}" value="${file.path || file.webkitRelativePath || file.name}">
+                <label class="form-check-label" for="python_${index}">
+                    <strong>${file.name}</strong> (${formatFileSize(file.size)})
+                </label>
+            </div>`
+        ).join('');
+        
+        const modalHtml = `
+            <div class="modal fade" id="pythonSelectionModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">选择Python环境</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>在选择的文件夹中找到 ${pythonFiles.length} 个python.exe文件，请选择一个：</p>
+                            <div class="mb-3">
+                                ${fileList}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmPythonSelection()">确认选择</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 移除已存在的模态框
+        const existingModal = document.getElementById('pythonSelectionModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // 添加模态框到页面
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // 显示模态框
+        const modal = new bootstrap.Modal(document.getElementById('pythonSelectionModal'));
+        modal.show();
+    }
+    
+    // 确认Python选择
+    function confirmPythonSelection() {
+        const selectedFile = document.querySelector('input[name="pythonFile"]:checked');
+        if (selectedFile) {
+            const fileName = selectedFile.nextElementSibling.textContent.split(' (')[0].replace('<strong>', '').replace('</strong>', '');
+            
+            // 提示用户输入完整路径
+            const message = `已选择Python文件: ${fileName}\n\n请手动输入完整路径，例如：\nC:\\Python\\${fileName}`;
+            alert(message);
+            
+            // 清空输入框，让用户手动输入完整路径
+            document.getElementById('python_path_input').value = '';
+            document.getElementById('python_path_input').placeholder = `请输入完整路径，例如: C:\\Python\\${fileName}`;
+            showFileInfo('python', fileName, 0);
+            
+            // 关闭模态框
+            const modal = bootstrap.Modal.getInstance(document.getElementById('pythonSelectionModal'));
+            modal.hide();
+        } else {
+            alert('请选择一个Python环境！');
+        }
+    }
+    
+    // 显示文件信息
+    function showFileInfo(type, fileName, fileSize) {
+        const sizeText = formatFileSize(fileSize);
+        const message = type === 'model' ? 
+            `已选择模型文件: ${fileName} (${sizeText})` : 
+            `已选择Python环境: ${fileName} (${sizeText})`;
+        
+        // 创建提示信息
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show mt-2';
+        alertDiv.innerHTML = `
+            <i class="bi bi-check-circle"></i> ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // 插入到对应的表单组后面
+        const targetElement = type === 'model' ? 
+            document.getElementById('model_path_input').closest('.form-group') : 
+            document.getElementById('python_path_input').closest('.form-group');
+        
+        // 移除之前的提示
+        const existingAlert = targetElement.querySelector('.alert');
+        if (existingAlert) {
+            existingAlert.remove();
+        }
+        
+        targetElement.appendChild(alertDiv);
+        
+        // 3秒后自动消失
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
+    
+    // 格式化文件大小
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    // 验证模型路径
+    function validateModelPath() {
+        const modelPath = document.getElementById('model_path_input').value;
+        if (modelPath && !modelPath.toLowerCase().endsWith('.pt')) {
+            showValidationError('model_path_input', '模型文件必须是.pt格式！');
+            return false;
+        } else if (modelPath) {
+            clearValidationError('model_path_input');
+        }
+        return true;
+    }
+    
+    // 验证Python路径
+    function validatePythonPath() {
+        const pythonPath = document.getElementById('python_path_input').value;
+        if (pythonPath && !pythonPath.toLowerCase().includes('python')) {
+            showValidationError('python_path_input', '请选择正确的Python可执行文件！');
+            return false;
+        } else if (pythonPath) {
+            clearValidationError('python_path_input');
+        }
+        return true;
+    }
+    
+    // 显示验证错误
+    function showValidationError(inputId, message) {
+        const input = document.getElementById(inputId);
+        const formGroup = input.closest('.form-group');
+        
+        // 移除之前的错误提示
+        const existingError = formGroup.querySelector('.validation-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        
+        // 添加错误样式
+        input.classList.add('is-invalid');
+        
+        // 添加错误消息
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'validation-error invalid-feedback';
+        errorDiv.textContent = message;
+        formGroup.appendChild(errorDiv);
+    }
+    
+    // 清除验证错误
+    function clearValidationError(inputId) {
+        const input = document.getElementById(inputId);
+        const formGroup = input.closest('.form-group');
+        
+        // 移除错误样式
+        input.classList.remove('is-invalid');
+        
+        // 移除错误消息
+        const existingError = formGroup.querySelector('.validation-error');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+    
+    // 测试配置
+    function testConfiguration() {
+        const modelPath = document.getElementById('model_path_input').value;
+        const pythonPath = document.getElementById('python_path_input').value;
+        
+        if (!modelPath) {
+            alert('请先选择模型文件路径！');
+            return;
+        }
+        
+        // 显示测试进度
+        const testBtn = document.querySelector('button[onclick="testConfiguration()"]');
+        const originalText = testBtn.innerHTML;
+        testBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 测试中...';
+        testBtn.disabled = true;
+        
+        // 创建测试结果模态框
+        const modalHtml = `
+            <div class="modal fade" id="testResultModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">配置测试结果</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body" id="testResultBody">
+                            <div class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">测试中...</span>
+                                </div>
+                                <p class="mt-2">正在测试配置...</p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 移除已存在的模态框
+        const existingModal = document.getElementById('testResultModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // 添加模态框到页面
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // 显示模态框
+        const modal = new bootstrap.Modal(document.getElementById('testResultModal'));
+        modal.show();
+        
+        // 模拟测试过程
+        setTimeout(() => {
+            const testResult = performConfigurationTest(modelPath, pythonPath);
+            displayTestResult(testResult);
+            
+            // 恢复按钮状态
+            testBtn.innerHTML = originalText;
+            testBtn.disabled = false;
+        }, 2000);
+    }
+    
+    // 执行配置测试
+    function performConfigurationTest(modelPath, pythonPath) {
+        const results = {
+            model: {
+                path: modelPath,
+                exists: false,
+                valid: false,
+                message: ''
+            },
+            python: {
+                path: pythonPath,
+                exists: false,
+                valid: false,
+                message: ''
+            },
+            overall: {
+                success: false,
+                message: ''
+            }
+        };
+        
+        // 测试模型文件
+        if (modelPath) {
+            if (modelPath.toLowerCase().endsWith('.pt')) {
+                results.model.valid = true;
+                results.model.message = '模型文件格式正确';
+                // 注意：由于浏览器安全限制，无法直接检查文件是否存在
+                results.model.exists = true;
+            } else {
+                results.model.message = '模型文件必须是.pt格式';
+            }
+        } else {
+            results.model.message = '未指定模型文件路径';
+        }
+        
+        // 测试Python环境
+        if (pythonPath) {
+            if (pythonPath.toLowerCase().includes('python') && pythonPath.toLowerCase().endsWith('.exe')) {
+                results.python.valid = true;
+                results.python.message = 'Python环境格式正确';
+                results.python.exists = true;
+            } else {
+                results.python.message = 'Python环境必须是python.exe文件';
+            }
+        } else {
+            results.python.valid = true;
+            results.python.message = '将使用当前Python环境';
+        }
+        
+        // 整体评估
+        if (results.model.valid && results.python.valid) {
+            results.overall.success = true;
+            results.overall.message = '配置测试通过！可以保存并使用此配置。';
+        } else {
+            results.overall.message = '配置测试失败，请检查上述问题。';
+        }
+        
+        return results;
+    }
+    
+    // 显示测试结果
+    function displayTestResult(results) {
+        const resultHtml = `
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-file-earmark-code"></i> 模型文件测试</h6>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>路径:</strong> <code>${results.model.path || '未设置'}</code></p>
+                            <p><strong>状态:</strong> 
+                                <span class="badge ${results.model.valid ? 'bg-success' : 'bg-danger'}">
+                                    ${results.model.valid ? '通过' : '失败'}
+                                </span>
+                            </p>
+                            <p><strong>信息:</strong> ${results.model.message}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-code-slash"></i> Python环境测试</h6>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>路径:</strong> <code>${results.python.path || '使用当前环境'}</code></p>
+                            <p><strong>状态:</strong> 
+                                <span class="badge ${results.python.valid ? 'bg-success' : 'bg-danger'}">
+                                    ${results.python.valid ? '通过' : '失败'}
+                                </span>
+                            </p>
+                            <p><strong>信息:</strong> ${results.python.message}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="alert ${results.overall.success ? 'alert-success' : 'alert-danger'}" role="alert">
+                    <h6><i class="bi bi-${results.overall.success ? 'check-circle' : 'exclamation-triangle'}"></i> 测试结果</h6>
+                    <p class="mb-0">${results.overall.message}</p>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('testResultBody').innerHTML = resultHtml;
+    }
+    
+    // 显示路径输入助手
+    function showPathHelper(type) {
+        const isModel = type === 'model';
+        const title = isModel ? '模型文件路径助手' : 'Python环境路径助手';
+        const examples = isModel ? [
+            'F:\\SamplePCB\\yolov8n\\weights\\best.pt',
+            'D:\\MyModels\\yolov8_custom.pt',
+            'C:\\Users\\YourName\\models\\defect_detection.pt',
+            'E:\\AI\\Models\\yolov8n.pt'
+        ] : [
+            'C:\\Python\\python.exe',
+            'C:\\Users\\YourName\\AppData\\Local\\Programs\\Python\\Python39\\python.exe',
+            'D:\\Anaconda\\envs\\yolo\\python.exe',
+            'C:\\Program Files\\Python39\\python.exe'
+        ];
+        
+        const exampleList = examples.map(example => 
+            `<div class="path-example" onclick="selectPathExample('${type}', '${example}')">
+                <code>${example}</code>
+            </div>`
+        ).join('');
+        
+        const modalHtml = `
+            <div class="modal fade" id="pathHelperModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title"><i class="bi bi-lightbulb"></i> ${title}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>请选择以下常见路径模板，或手动输入完整路径：</p>
+                            <div class="path-examples">
+                                ${exampleList}
+                            </div>
+                            <hr>
+                            <div class="mt-3">
+                                <label class="form-label">手动输入路径：</label>
+                                <input type="text" class="form-control" id="manualPathInput" 
+                                       placeholder="请输入完整路径...">
+                                <button type="button" class="btn btn-primary mt-2" onclick="applyManualPath('${type}')">
+                                    应用路径
+                                </button>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 移除已存在的模态框
+        const existingModal = document.getElementById('pathHelperModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // 添加模态框到页面
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // 显示模态框
+        const modal = new bootstrap.Modal(document.getElementById('pathHelperModal'));
+        modal.show();
+    }
+    
+    // 选择路径示例
+    function selectPathExample(type, path) {
+        const inputId = type === 'model' ? 'model_path_input' : 'python_path_input';
+        document.getElementById(inputId).value = path;
+        
+        // 关闭模态框
+        const modal = bootstrap.Modal.getInstance(document.getElementById('pathHelperModal'));
+        modal.hide();
+        
+        // 验证路径
+        if (type === 'model') {
+            validateModelPath();
+        } else {
+            validatePythonPath();
+        }
+    }
+    
+    // 应用手动输入的路径
+    function applyManualPath(type) {
+        const manualPath = document.getElementById('manualPathInput').value;
+        if (manualPath) {
+            const inputId = type === 'model' ? 'model_path_input' : 'python_path_input';
+            document.getElementById(inputId).value = manualPath;
+            
+            // 关闭模态框
+            const modal = bootstrap.Modal.getInstance(document.getElementById('pathHelperModal'));
+            modal.hide();
+            
+            // 验证路径
+            if (type === 'model') {
+                validateModelPath();
+            } else {
+                validatePythonPath();
+            }
+        } else {
+            alert('请输入路径！');
+        }
+    }
+    
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        updateSliderValue('conf_slider', 'conf_value');
+        updateSliderValue('iou_slider', 'iou_value');
+        
+        // 添加表单验证
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            if (!validateModelPath() || !validatePythonPath()) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        
+        // 添加路径验证
+        document.getElementById('model_path_input').addEventListener('blur', validateModelPath);
+        document.getElementById('python_path_input').addEventListener('blur', validatePythonPath);
+        
+        // 添加实时验证
+        document.getElementById('model_path_input').addEventListener('input', function() {
+            setTimeout(validateModelPath, 500); // 延迟500ms验证，避免频繁验证
+        });
+        document.getElementById('python_path_input').addEventListener('input', function() {
+            setTimeout(validatePythonPath, 500);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,745 @@
+{% extends "base.html" %}
+
+{% block title %}检测结果 - 缺陷检测平台{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-card {
+        background: white;
+        border-radius: 0;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 15px;
+    }
+    .result-header {
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+    .detected-image {
+        max-width: 100%;
+        max-height: 600px;
+        width: auto;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 0;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        object-fit: contain;
+    }
+    .result-item {
+        padding: 15px;
+        margin: 10px 0;
+        background: #f8f9fa;
+        border-radius: 0;
+        border-left: 4px solid #28a745;
+    }
+    .detection-canvas {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        max-width: 100%;
+        width: 100%;
+        gap: 20px;
+    }
+    .nav-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 24px;
+        color: #333;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .nav-btn:hover {
+        background: #333;
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .nav-btn:active {
+        transform: scale(0.95);
+    }
+    .nav-btn i {
+        font-weight: bold;
+    }
+    .detection-box {
+        position: absolute;
+        border: 3px solid;
+        border-radius: 0;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 0;
+        background: transparent;
+        pointer-events: none;
+        box-sizing: border-box;
+    }
+    .detection-label {
+        position: absolute;
+        top: -20px;
+        left: 0;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 2px 6px;
+        border-radius: 0;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    .stats-card {
+        background: #667eea;
+        color: white;
+        border-radius: 0;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    .detection-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .detection-item {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0;
+        padding: 12px;
+        margin-bottom: 8px;
+        transition: all 0.3s;
+    }
+    .detection-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+    .confidence-bar {
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 0;
+        overflow: hidden;
+        margin-top: 5px;
+    }
+    .confidence-fill {
+        height: 100%;
+        background: #28a745;
+        transition: width 0.3s;
+    }
+    .info-box {
+        background: #f8f9fa;
+        border-left: 4px solid #667eea;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border-radius: 0;
+    }
+    .info-box h6 {
+        color: #667eea;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        color: #6c757d;
+        font-weight: 500;
+    }
+    .info-value {
+        color: #212529;
+        font-weight: 600;
+    }
+    .detail-list {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 0;
+        padding: 12px;
+        margin-top: 10px;
+        max-height: 240px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    
+    /* 自定义滚动条样式 */
+    .detail-list::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .detail-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    .detail-list::-webkit-scrollbar-thumb {
+        background: #667eea;
+        border-radius: 4px;
+    }
+    
+    .detail-list::-webkit-scrollbar-thumb:hover {
+        background: #5568d3;
+    }
+    .detail-item {
+        padding: 8px 12px;
+        margin: 5px 0;
+        background: #f8f9fa;
+        border-radius: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 40px;
+    }
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+    .status-failed {
+        background: #f8d7da;
+        color: #721c24;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-search"></i> 检测结果</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">首页</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('upload') }}">上传</a></li>
+                    <li class="breadcrumb-item active">检测结果</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 加载状态 -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">检测中...</span>
+        </div>
+        <p class="mt-3">正在执行检测，请稍候...</p>
+    </div>
+
+    <!-- 检测结果内容 -->
+    <div id="detectionContent" style="display: none;">
+        <div class="row">
+            <div class="col-md-8 mb-4">
+                <div class="result-card">
+                    <div class="result-header">
+                        <h4><i class="bi bi-image"></i> 检测图片</h4>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="status-badge status-{{ status }}" id="statusBadge">
+                                {% if status == 'pending' %}待检测
+                                {% elif status == 'completed' %}已完成
+                                {% elif status == 'failed' %}检测失败
+                                {% else %}{{ status }}{% endif %}
+                            </span>
+                            <button class="btn btn-sm btn-primary" id="toggleBtn" onclick="toggleVisualization()">
+                                <i class="bi bi-eye-slash"></i> 隐藏检测框
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="detection-canvas" id="detectionCanvas">
+                        <!-- 上一张按钮（左侧）-->
+                        <button class="nav-btn nav-btn-left" id="prevImageBtn" onclick="loadPreviousImage()" title="上一张">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        
+                        <img id="detectedImage" src="{{ url_for('uploaded_file', filename=filename) }}" 
+                             alt="检测图片" class="detected-image">
+                        
+                        <!-- 下一张按钮（右侧）-->
+                        <button class="nav-btn nav-btn-right" id="nextImageBtn" onclick="loadNextImage()" title="下一张">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <!-- 检测统计 -->
+                <div class="stats-card" id="statsCard" style="display: none;">
+                    <h5 class="mb-3"><i class="bi bi-graph-up"></i> 检测统计</h5>
+                    <div class="stat-item">
+                        <span>总检测数:</span>
+                        <strong id="totalDetections">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>检测类别:</span>
+                        <strong id="detectedClasses">-</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>平均置信度:</span>
+                        <strong id="avgConfidence">0.000</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>最高置信度:</span>
+                        <strong id="maxConfidence">0.000</strong>
+                    </div>
+                </div>
+
+                <!-- 检测详情（精简版）-->
+                <div class="result-card">
+                    <div class="result-header pb-2 mb-2">
+                        <h5><i class="bi bi-clipboard-data"></i> 检测详情</h5>
+                    </div>
+                    
+                    <!-- 检测结果（合并时间和结果）-->
+                    <div class="info-box mb-2" id="detectionResultBox">
+                        <div id="detectionResults">
+                            <p class="mb-1"><i class="bi bi-check-circle text-success"></i> <strong id="resultSummary">{{ result }}</strong></p>
+                            <small class="text-muted"><i class="bi bi-clock"></i> <span id="detectionTime">{{ filename.split('_')[0] }}</span></small>
+                        </div>
+                    </div>
+
+                    <!-- 检测目标列表 -->
+                    <div id="detectionList" style="display: none;">
+                        <div class="info-box mb-2">
+                            <h6 class="mb-2"><i class="bi bi-list-ul"></i> 检测目标列表</h6>
+                            <div class="detail-list" id="detectionItems"></div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮区域 -->
+                    <div class="mt-2">
+                        <!-- 检测操作 -->
+                        {% if status == 'pending' %}
+                        <button class="btn btn-success w-100 mb-2" id="startDetectionBtn" onclick="startDetectionInPage()">
+                            <i class="bi bi-play-circle"></i> 开始检测
+                        </button>
+                        {% elif status == 'failed' %}
+                        <button class="btn btn-warning w-100 mb-2" id="startDetectionBtn" onclick="startDetectionInPage()">
+                            <i class="bi bi-arrow-clockwise"></i> 重新检测
+                        </button>
+                        {% elif status == 'completed' %}
+                        <button class="btn btn-success w-100 mb-2" id="detectNextBtn" onclick="detectNextPendingImage()">
+                            <i class="bi bi-skip-forward-circle"></i> 检测下一张
+                        </button>
+                        {% endif %}
+                        
+                        <!-- 其他操作 -->
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('upload') }}" class="btn btn-outline-primary flex-fill">
+                                <i class="bi bi-upload"></i> 继续上传
+                            </a>
+                            <a href="{{ url_for('results') }}" class="btn btn-outline-secondary flex-fill">
+                                <i class="bi bi-list"></i> 查看全部
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let detectionData = null;
+    let showVisualization = true; // 默认显示检测框
+    let imageLoaded = false;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const image = document.getElementById('detectedImage');
+        const content = document.getElementById('detectionContent');
+        const loading = document.getElementById('loadingSpinner');
+        
+        // 始终显示内容，不自动检测
+        loading.style.display = 'none';
+        content.style.display = 'block';
+        
+        // 只有completed状态才加载检测数据
+        if ('{{ status }}' === 'completed') {
+            loadDetectionData();
+        }
+
+        // 图片加载完成后初始化
+        image.onload = function() {
+            imageLoaded = true;
+            if (detectionData) {
+                renderVisualization();
+            }
+        };
+    });
+
+    function startDetection() {
+        // 这里可以添加AJAX调用来触发检测
+        // 由于检测已经在后端完成，我们直接加载结果
+        setTimeout(() => {
+            loadDetectionData();
+        }, 2000); // 模拟检测时间
+    }
+
+    function loadDetectionData() {
+        // 尝试加载检测结果数据
+        fetch(`/detection_data/{{ upload_id }}`)
+            .then(response => response.json())
+            .then(data => {
+                detectionData = data;
+                updateStats(data);
+                updateDetectionList(data);
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('detectionContent').style.display = 'block';
+                
+                if (imageLoaded) {
+                    renderVisualization();
+                }
+            })
+            .catch(error => {
+                console.log('检测数据加载失败，使用文本结果');
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('detectionContent').style.display = 'block';
+            });
+    }
+
+    function updateStats(data) {
+        if (data && data.stats) {
+            // 更新顶部统计卡片（紫色卡片）
+            document.getElementById('totalDetections').textContent = data.stats.total_detections;
+            document.getElementById('detectedClasses').textContent = data.stats.classes_detected.join(', ');
+            document.getElementById('avgConfidence').textContent = data.stats.confidence_avg.toFixed(3);
+            document.getElementById('maxConfidence').textContent = data.stats.confidence_max.toFixed(3);
+            document.getElementById('statsCard').style.display = 'block';
+            
+            // 更新检测结果文本（精简版）
+            const resultText = `检测到 ${data.stats.total_detections} 个目标`;
+            const resultSummary = document.getElementById('resultSummary');
+            if (resultSummary) {
+                resultSummary.textContent = resultText;
+            }
+            
+            // 更新检测时间
+            const detectionTimeElem = document.getElementById('detectionTime');
+            if (detectionTimeElem) {
+                detectionTimeElem.textContent = data.detection_time || '{{ filename.split("_")[0] }}';
+            }
+        }
+    }
+
+    function updateDetectionList(data) {
+        if (data && data.detections) {
+            const container = document.getElementById('detectionItems');
+            container.innerHTML = '';
+            
+            data.detections.forEach((detection, index) => {
+                const item = document.createElement('div');
+                item.className = 'detail-item';
+                item.innerHTML = `
+                    <div style="flex: 1;">
+                        <div class="d-flex align-items-center gap-2">
+                            <strong>${index + 1}. ${detection.class_name}</strong>
+                            <span class="badge bg-success">${(detection.confidence * 100).toFixed(1)}%</span>
+                        </div>
+                        <small class="text-muted">
+                            位置: (${detection.bbox[0].toFixed(0)}, ${detection.bbox[1].toFixed(0)}) 
+                            → (${detection.bbox[2].toFixed(0)}, ${detection.bbox[3].toFixed(0)})
+                        </small>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            
+            document.getElementById('detectionList').style.display = 'block';
+        }
+    }
+
+    function renderVisualization() {
+        if (!detectionData || !detectionData.detections || !imageLoaded) return;
+        
+        const canvas = document.getElementById('detectionCanvas');
+        const image = document.getElementById('detectedImage');
+        
+        // 清除之前的检测框
+        const existingBoxes = canvas.querySelectorAll('.detection-box');
+        existingBoxes.forEach(box => box.remove());
+        
+        if (!showVisualization) return;
+        
+        // 等待图片完全加载
+        if (image.naturalWidth === 0 || image.naturalHeight === 0) {
+            setTimeout(() => renderVisualization(), 100);
+            return;
+        }
+        
+        // 获取图片的实际显示尺寸
+        const rect = image.getBoundingClientRect();
+        const scaleX = image.naturalWidth / rect.width;
+        const scaleY = image.naturalHeight / rect.height;
+        
+        console.log('Image dimensions:', {
+            natural: { width: image.naturalWidth, height: image.naturalHeight },
+            display: { width: rect.width, height: rect.height },
+            scale: { x: scaleX, y: scaleY }
+        });
+        
+        detectionData.detections.forEach((detection, index) => {
+            if (detection.bbox && detection.bbox.length >= 4) {
+                const box = document.createElement('div');
+                box.className = 'detection-box';
+                
+                // 计算显示坐标 - 确保坐标正确
+                const x = detection.bbox[0] / scaleX;
+                const y = detection.bbox[1] / scaleY;
+                const width = (detection.bbox[2] - detection.bbox[0]) / scaleX;
+                const height = (detection.bbox[3] - detection.bbox[1]) / scaleY;
+                
+                console.log(`Detection ${index}:`, {
+                    bbox: detection.bbox,
+                    display: { x, y, width, height }
+                });
+                
+                // 确保坐标在合理范围内
+                if (x >= 0 && y >= 0 && width > 0 && height > 0) {
+                    box.style.left = x + 'px';
+                    box.style.top = y + 'px';
+                    box.style.width = width + 'px';
+                    box.style.height = height + 'px';
+                    box.style.borderColor = getColorByClass(detection.class_name);
+                    box.style.borderWidth = '3px';
+                    box.style.borderStyle = 'solid';
+                    box.style.position = 'absolute';
+                    box.style.pointerEvents = 'none';
+                    box.style.zIndex = '10';
+                    box.style.background = 'transparent';
+                    box.style.boxSizing = 'border-box';
+                    
+                    // 添加标签
+                    const label = document.createElement('div');
+                    label.className = 'detection-label';
+                    label.textContent = `${detection.class_name} ${(detection.confidence * 100).toFixed(1)}%`;
+                    label.style.position = 'absolute';
+                    label.style.left = '0px';
+                    label.style.top = '-25px';
+                    label.style.background = getColorByClass(detection.class_name);
+                    label.style.color = 'white';
+                    label.style.padding = '2px 6px';
+                    label.style.borderRadius = '3px';
+                    label.style.fontSize = '11px';
+                    label.style.fontWeight = 'bold';
+                    label.style.whiteSpace = 'nowrap';
+                    label.style.zIndex = '11';
+                    
+                    box.appendChild(label);
+                    canvas.appendChild(box);
+                }
+            }
+        });
+    }
+
+    function toggleVisualization() {
+        showVisualization = !showVisualization;
+        renderVisualization();
+        
+        const button = document.getElementById('toggleBtn');
+        if (showVisualization) {
+            button.innerHTML = '<i class="bi bi-eye-slash"></i> 隐藏检测框';
+            button.className = 'btn btn-sm btn-primary';
+        } else {
+            button.innerHTML = '<i class="bi bi-eye"></i> 显示检测框';
+            button.className = 'btn btn-sm btn-outline-primary';
+        }
+    }
+
+    function getColorByClass(className) {
+        const colors = {
+            'bubble': '#ff6b6b',
+            'contaminate': '#4ecdc4',
+            'leak': '#45b7d1',
+            'defect': '#96ceb4',
+            'crack': '#feca57'
+        };
+        return colors[className] || '#667eea';
+    }
+
+    // 在当前页面启动检测
+    function startDetectionInPage() {
+        const startBtn = document.getElementById('startDetectionBtn');
+        if (!startBtn) return;
+        
+        // 禁用按钮并显示加载状态
+        startBtn.disabled = true;
+        const originalText = startBtn.innerHTML;
+        startBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 检测中...';
+        
+        // 显示加载动画
+        document.getElementById('loadingSpinner').style.display = 'block';
+        document.getElementById('detectionContent').style.display = 'none';
+        
+        // 发送检测请求
+        fetch(`/start_detection/{{ upload_id }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // 检测成功，重新加载页面以显示结果
+                window.location.reload();
+            } else {
+                throw new Error('检测失败');
+            }
+        })
+        .catch(error => {
+            console.error('检测错误:', error);
+            alert('检测过程中发生错误，请重试');
+            startBtn.disabled = false;
+            startBtn.innerHTML = originalText;
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('detectionContent').style.display = 'block';
+        });
+    }
+
+    // 加载下一张图片
+    function loadNextImage() {
+        const nextBtn = document.getElementById('nextImageBtn');
+        if (!nextBtn) return;
+        
+        // 禁用按钮
+        nextBtn.disabled = true;
+        const originalText = nextBtn.innerHTML;
+        nextBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 加载中...';
+        
+        // 获取下一张图片的ID
+        fetch('/get_next_image/{{ upload_id }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.next_upload_id) {
+                    // 跳转到下一张图片
+                    window.location.href = `/detect/${data.next_upload_id}`;
+                } else {
+                    alert(data.message || '没有更多图片了');
+                    nextBtn.disabled = false;
+                    nextBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('获取下一张图片失败:', error);
+                alert('加载失败，请重试');
+                nextBtn.disabled = false;
+                nextBtn.innerHTML = originalText;
+            });
+    }
+
+    // 加载上一张图片
+    function loadPreviousImage() {
+        const prevBtn = document.getElementById('prevImageBtn');
+        if (!prevBtn) return;
+        
+        // 禁用按钮
+        prevBtn.disabled = true;
+        const originalText = prevBtn.innerHTML;
+        prevBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 加载中...';
+        
+        // 获取上一张图片的ID
+        fetch('/get_previous_image/{{ upload_id }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.previous_upload_id) {
+                    // 跳转到上一张图片
+                    window.location.href = `/detect/${data.previous_upload_id}`;
+                } else {
+                    alert(data.message || '没有更多图片了');
+                    prevBtn.disabled = false;
+                    prevBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('获取上一张图片失败:', error);
+                alert('加载失败，请重试');
+                prevBtn.disabled = false;
+                prevBtn.innerHTML = originalText;
+            });
+    }
+
+    // 检测下一张待检测的图片
+    function detectNextPendingImage() {
+        const detectNextBtn = document.getElementById('detectNextBtn');
+        if (!detectNextBtn) return;
+        
+        // 禁用按钮
+        detectNextBtn.disabled = true;
+        const originalText = detectNextBtn.innerHTML;
+        detectNextBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 查找中...';
+        
+        // 获取下一张待检测图片的ID
+        fetch('/get_next_pending_image/{{ upload_id }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.next_upload_id) {
+                    // 显示提示信息
+                    if (data.message) {
+                        console.log(data.message);
+                    }
+                    
+                    // 跳转到下一张待检测图片并自动开始检测
+                    detectNextBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 跳转中...';
+                    
+                    // 先跳转到检测页面
+                    window.location.href = `/detect/${data.next_upload_id}?auto_detect=1`;
+                } else {
+                    alert(data.message || '没有待检测的图片了');
+                    detectNextBtn.disabled = false;
+                    detectNextBtn.innerHTML = originalText;
+                }
+            })
+            .catch(error => {
+                console.error('获取下一张待检测图片失败:', error);
+                alert('查找失败，请重试');
+                detectNextBtn.disabled = false;
+                detectNextBtn.innerHTML = originalText;
+            });
+    }
+
+    // 检查是否需要自动开始检测
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('auto_detect') === '1' && '{{ status }}' === 'pending') {
+            // 延迟500ms后自动开始检测
+            setTimeout(() => {
+                const startBtn = document.getElementById('startDetectionBtn');
+                if (startBtn) {
+                    startDetectionInPage();
+                }
+            }, 500);
+        }
+    });
+</script>
+{% endblock %}
